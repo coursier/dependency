@@ -24,8 +24,7 @@ final case class DependencyLike[+A <: NameAttributes, +E <: NameAttributes](
 
   lazy val userParamsMap: Map[String, Seq[Option[String]]] = userParams
     .groupBy(_._1)
-    .mapValues(_.map(_._2))
-    .toMap
+    .map { case (k, v) => k -> v.map(_._2) }
 
   // rendered as a ":config" suffix, rather than as a parameter, when it can be parsed back that way
   private lazy val inlineConfiguration: Option[String] =

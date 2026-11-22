@@ -1,26 +1,39 @@
 package dependency.api
 
-import scala.collection.JavaConverters._
-
 object ApiConverter {
+
+  // built by hand, as the collection converters differ between Scala 2.12 and 2.13+
+  private def javaMap(map: Map[String, String]): java.util.Map[String, String] = {
+    val res = new java.util.LinkedHashMap[String, String]
+    for ((k, v) <- map)
+      res.put(k, v)
+    res
+  }
+  private def javaSet[T](set: Set[T]): java.util.Set[T] = {
+    val res = new java.util.LinkedHashSet[T]
+    for (elem <- set)
+      res.add(elem)
+    res
+  }
 
   // originally adapted from https://github.com/VirtusLab/scala-cli/blob/9283e874966a86861d099273e121fed4b0954b7d/modules/options/src/main/scala/scala/build/internals/Util.scala#L33-L40
   // and https://github.com/VirtusLab/scala-cli/blob/9283e874966a86861d099273e121fed4b0954b7d/modules/options/src/main/scala/scala/build/internals/Util.scala#L57-L77
 
   def module(mod: _root_.dependency.Module): coursierapi.Module =
-    coursierapi.Module.of(mod.organization, mod.name, mod.attributes.asJava)
+    coursierapi.Module.of(mod.organization, mod.name, javaMap(mod.attributes))
 
   def dependency(dep: _root_.dependency.Dependency): coursierapi.Dependency = {
     val mod  = module(dep.module)
     var dep0 = coursierapi.Dependency.of(mod, dep.version)
     if (dep.exclude.nonEmpty)
       dep0 = dep0.withExclusion {
-        dep.exclude
-          .toSet[_root_.dependency.Module]
-          .map { mod =>
-            new java.util.AbstractMap.SimpleEntry(mod.organization, mod.name) : java.util.Map.Entry[String, String]
-          }
-          .asJava
+        javaSet {
+          dep.exclude
+            .toSet[_root_.dependency.Module]
+            .map { mod =>
+              new java.util.AbstractMap.SimpleEntry(mod.organization, mod.name) : java.util.Map.Entry[String, String]
+            }
+        }
       }
     val cl = dep.userParamsMap.get("classifier").flatMap(_.flatMap(_.toSeq).headOption)
       .orElse(Option(dep0.getPublication).map(_.getClassifier))
