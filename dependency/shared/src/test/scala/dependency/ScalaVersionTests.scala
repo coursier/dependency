@@ -16,6 +16,18 @@ class ScalaVersionTests extends munit.FunSuite {
     val expected = "2.13"
     expect(sbv == expected)
   }
+  test("scala 2 RC") {
+    val sv = "2.13.15-RC1"
+    val sbv = ScalaVersion.binary(sv)
+    val expected = "2.13"
+    expect(sbv == expected)
+  }
+  test("scala 2 x.y.0 RC") {
+    val sv = "2.13.0-RC1"
+    val sbv = ScalaVersion.binary(sv)
+    val expected = "2.13.0-RC1"
+    expect(sbv == expected)
+  }
   test("scala 2 nightly") {
     val sv = "2.13.5-bin-aab85b1"
     val sbv = ScalaVersion.binary(sv)
