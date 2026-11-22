@@ -107,7 +107,9 @@ private def scalaDirNames(sv: String): Seq[String] = {
   val split = sv.split('.')
   val major = split.head
   val sbv = split.take(2).mkString(".")
-  Seq("scala", s"scala-$major", s"scala-$sbv", s"scala-$sv")
+  // sources shared by Scala 2.13 and 3, that both use the 2.13 collections
+  val from213 = if (sbv == "2.12") Nil else Seq("scala-2.13+")
+  Seq("scala", s"scala-$major", s"scala-$sbv", s"scala-$sv") ++ from213
 }
 
 private def sharedSourcePaths(sv: String, mainOrTest: String): Seq[os.Path] =
