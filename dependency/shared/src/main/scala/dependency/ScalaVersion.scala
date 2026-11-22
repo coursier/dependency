@@ -4,9 +4,10 @@ object ScalaVersion {
 
   // adapted from https://github.com/com-lihaoyi/mill/blob/5a62e25c031bc809386f6f9a9962154d990139b4/scalalib/api/src/ZincWorkerApi.scala#L83-L132
 
-  private val ReleaseVersion = raw"""(\d+)\.(\d+)\.(\d+)""".r
-  // pre-releases of x.y.z with z > 0 (RCs, snapshots, …) are compatible with x.y
-  private val MinorPreReleaseVersion = raw"""(\d+)\.(\d+)\.([1-9]\d*)-.+""".r
+  // MinorPreReleaseVersion: pre-releases of x.y.z with z > 0 and a single tag (-M1, -RC1,
+  // -SNAPSHOT, …) are compatible with x.y, like sbt's CrossVersionUtil.scalaApiVersion says
+  private val ReleaseVersion         = raw"""(\d+)\.(\d+)\.(\d+)""".r
+  private val MinorPreReleaseVersion = raw"""(\d+)\.(\d+)\.([1-9]\d*)-\w+(?:\.\w+)*""".r
   private val DottyVersion           = raw"""0\.(\d+)\.(\d+).*""".r
   private val Scala3EarlyVersion     = raw"""3\.0\.0-(\w+).*""".r
   private val Scala3Version          = raw"""3\.(\d+)\.(\d+).*""".r
