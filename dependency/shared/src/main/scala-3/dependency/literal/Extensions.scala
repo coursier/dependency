@@ -40,35 +40,21 @@ object Extensions {
       )
     }
 
-  private def scalaAttrModule(mod: ModuleLike[NameAttributes], mappings: Mappings)(using Quotes): Expr[ModuleLike[ScalaNameAttributes]] =
+  private def scalaAttrModule(mod: ModuleLike[NameAttributes], mappings: Mappings)(using Quotes): Expr[ModuleLike[ScalaNameAttributes]] = {
+    val nameAttributes = mod.nameAttributes.asInstanceOf[ScalaNameAttributes]
     '{
       ModuleLike[ScalaNameAttributes](
         ${mappings.Expr(mod.organization)},
         ${mappings.Expr(mod.name)},
-        ScalaNameAttributes(${option(mod.nameAttributes.asInstanceOf[ScalaNameAttributes].fullCrossVersion)}, ${option(mod.nameAttributes.asInstanceOf[ScalaNameAttributes].platform)}),
+        ScalaNameAttributes(${option(nameAttributes.fullCrossVersion)}, ${option(nameAttributes.platform)}),
         ${mappings.mapStringString(mod.attributes)}
       )
     }
+  }
 
   private def module(mod: ModuleLike[NameAttributes], mappings: Mappings)(using Quotes): Expr[ModuleLike[NameAttributes]] =
-    if (mod.nameAttributes == NoAttributes)
-      '{
-        ModuleLike[NoAttributes.type](
-          ${mappings.Expr(mod.organization)},
-          ${mappings.Expr(mod.name)},
-          NoAttributes,
-          ${mappings.mapStringString(mod.attributes)}
-        )
-      }
-    else
-      '{
-        ModuleLike[ScalaNameAttributes](
-          ${mappings.Expr(mod.organization)},
-          ${mappings.Expr(mod.name)},
-          ScalaNameAttributes(${option(mod.nameAttributes.asInstanceOf[ScalaNameAttributes].fullCrossVersion)}, ${option(mod.nameAttributes.asInstanceOf[ScalaNameAttributes].platform)}),
-          ${mappings.mapStringString(mod.attributes)}
-        )
-      }
+    if (mod.nameAttributes == NoAttributes) noAttrModule(mod, mappings)
+    else scalaAttrModule(mod, mappings)
 
   private def simpleModule(mod: ModuleLike[NameAttributes], mappings: Mappings)(using Quotes): Expr[ModuleLike[NameAttributes]] =
     '{
