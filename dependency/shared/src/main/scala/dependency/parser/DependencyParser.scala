@@ -44,7 +44,7 @@ object DependencyParser {
           _ <- ModuleParser.validateValue(version0, "version")
           exclusions <- maybeExclusions
         } yield {
-          val userParams = remainingParams.iterator.map(parseParam).toSeq ++ configOpt.toSeq.map("$inlineConfiguration" -> Some(_))
+          val userParams = remainingParams.iterator.map(parseParam).toSeq ++ configOpt.toSeq.map(DependencyLike.inlineConfigurationParam -> Some(_))
           DependencyLike(module, version0, exclusions, userParams)
         }
     }

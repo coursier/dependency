@@ -83,4 +83,26 @@ class ToStringTests extends munit.FunSuite {
     expect(str == expected)
     expect(parser.DependencyParser.parse(str) == Right(dep))
   }
+
+  test("dependency with inline configuration") {
+    for (input <- Seq("org:name:1.2:runtime", "org:name:1.2:runtime,intransitive", "org:name: :runtime")) {
+      val dep = parser.DependencyParser.parse(input).toOption.get
+      val str = dep.render
+      expect(str == input)
+      expect(parser.DependencyParser.parse(str) == Right(dep))
+    }
+  }
+
+  test("dependency with inline configuration that can't be inlined") {
+    val dep = Dependency("org", "name", "1.2").copy(
+      userParams = Seq(
+        DependencyLike.inlineConfigurationParam -> Some("a"),
+        DependencyLike.inlineConfigurationParam -> Some("b")
+      )
+    )
+    val str = dep.render
+    val expected = "org:name:1.2,$inlineConfiguration=a,$inlineConfiguration=b"
+    expect(str == expected)
+  }
+
 }
