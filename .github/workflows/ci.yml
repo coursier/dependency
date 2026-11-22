@@ -31,6 +31,8 @@ jobs:
     - uses: coursier/cache-action@v9
     - name: MiMA
       run: ./mill -i __.mimaReportBinaryIssues
+    - name: Check formatting
+      run: ./mill -i mill.scalalib.scalafmt.ScalafmtModule/checkFormatAll __.sources
 
   publish:
     needs: [test, checks]
