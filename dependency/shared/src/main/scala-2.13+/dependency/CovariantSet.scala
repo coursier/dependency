@@ -30,8 +30,7 @@ class CovariantSet[+A] private (private val elements: List[A])
     else if (obj.isInstanceOf[CovariantSet[_]]) {
       val other = obj.asInstanceOf[CovariantSet[_]]
       elements.toSet == other.elements.toSet
-    }
-    else super.equals(obj)
+    } else super.equals(obj)
 
   // Must be consistent with equals above, that ignores the order of elements
   override def hashCode(): Int =

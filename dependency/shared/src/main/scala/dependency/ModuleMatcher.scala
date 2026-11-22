@@ -18,13 +18,13 @@ final case class ModuleMatcher(
 
   def matches(module: AnyModule): Boolean =
     blobMatches(matcher.organization, module.organization) &&
-    blobMatches(matcher.name, module.name) &&
-    (!matchNameAttributes || nameAttributesMatch(module.nameAttributes)) &&
-    module.attributes.keySet == matcher.attributes.keySet &&
-    matcher.attributes.forall {
-      case (k, v) =>
-        module.attributes.get(k).exists(blobMatches(v, _))
-    }
+      blobMatches(matcher.name, module.name) &&
+      (!matchNameAttributes || nameAttributesMatch(module.nameAttributes)) &&
+      module.attributes.keySet == matcher.attributes.keySet &&
+      matcher.attributes.forall {
+        case (k, v) =>
+          module.attributes.get(k).exists(blobMatches(v, _))
+      }
 
   private def nameAttributesMatch(nameAttributes: NameAttributes): Boolean =
     (matcher.nameAttributes, nameAttributes) match {
@@ -70,7 +70,8 @@ object ModuleMatcher {
       else {
         val prefix = pattern.substring(0, idx)
         val rest   = pattern.substring(idx + 1)
-        val from   = if (anchored) (if (value.startsWith(prefix)) 0 else -1) else value.indexOf(prefix)
+        val from   =
+          if (anchored) (if (value.startsWith(prefix)) 0 else -1) else value.indexOf(prefix)
         from >= 0 && helper(rest, value.substring(from + prefix.length), anchored = false)
       }
     }

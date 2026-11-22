@@ -5,72 +5,72 @@ import com.eed3si9n.expecty.Expecty.expect
 class LiteralTests extends munit.FunSuite {
 
   test("module") {
-    val mod = mod"org:name"
+    val mod      = mod"org:name"
     val expected = Module("org", "name")
     expect(mod == expected)
   }
 
   test("organization interpolation") {
-    val theOrg = "orgg"
-    val mod = mod"$theOrg:name"
+    val theOrg   = "orgg"
+    val mod      = mod"$theOrg:name"
     val expected = Module("orgg", "name")
     expect(mod == expected)
   }
 
   test("name interpolation") {
-    val theName = "name"
-    val mod = mod"org:$theName"
+    val theName  = "name"
+    val mod      = mod"org:$theName"
     val expected = Module("org", "name")
     expect(mod == expected)
   }
 
   test("scala name interpolation") {
-    val theName = "name"
-    val mod = mod"org::$theName"
+    val theName  = "name"
+    val mod      = mod"org::$theName"
     val expected = ScalaModule("org", "name")
     expect(mod == expected)
   }
 
   test("name mixed literal and interpolation") {
-    val theName = "Name"
-    val mod = mod"org:nameIs$theName"
+    val theName  = "Name"
+    val mod      = mod"org:nameIs$theName"
     val expected = Module("org", "nameIsName")
     expect(mod == expected)
   }
 
   test("scala module") {
-    val mod = mod"org::name"
+    val mod      = mod"org::name"
     val expected = ScalaModule("org", "name")
     expect(mod == expected)
   }
 
   test("scala module full cross-version") {
-    val mod = mod"org:::name"
+    val mod      = mod"org:::name"
     val expected = ScalaModule("org", "name", fullCrossVersion = true)
     expect(mod == expected)
   }
 
   test("dependency") {
-    val mod = dep"org:name:1.2"
+    val mod      = dep"org:name:1.2"
     val expected = Dependency("org", "name", "1.2")
     expect(mod == expected)
   }
 
   test("scala dependency") {
-    val mod = dep"org::name:1.2"
+    val mod      = dep"org::name:1.2"
     val expected = ScalaDependency("org", "name", "1.2")
     expect(mod == expected)
   }
 
   test("scala dependency full cross-version") {
-    val mod = dep"org:::name:1.2"
+    val mod      = dep"org:::name:1.2"
     val expected = ScalaDependency(ScalaModule("org", "name", fullCrossVersion = true), "1.2")
     expect(mod == expected)
   }
 
   test("exclude interpolation") {
     val exclName = "ba"
-    val dep = dep"org:name:1.2,exclude=fu%$exclName"
+    val dep      = dep"org:name:1.2,exclude=fu%$exclName"
     val expected = Dependency("org", "name", "1.2").copy(
       exclude = CovariantSet(Module("fu", "ba"))
     )
@@ -78,10 +78,10 @@ class LiteralTests extends munit.FunSuite {
   }
 
   test("dependency interpolation") {
-    val org = "org.org"
-    val name = "name-name"
-    val version = "123-version"
-    val dep = dep"$org::$name:$version"
+    val org      = "org.org"
+    val name     = "name-name"
+    val version  = "123-version"
+    val dep      = dep"$org::$name:$version"
     val expected = Dependency(org, name, version)
     expect(dep.name == expected.name)
     expect(dep.organization == expected.organization)
@@ -89,10 +89,10 @@ class LiteralTests extends munit.FunSuite {
   }
 
   test("other dependency interpolation") {
-    val org = "org.org"
-    val name = "name"
-    val version = "123-version"
-    val dep = dep"$org::$name-$name:$version"
+    val org      = "org.org"
+    val name     = "name"
+    val version  = "123-version"
+    val dep      = dep"$org::$name-$name:$version"
     val expected = Dependency(org, s"$name-$name", version)
     expect(dep.name == expected.name)
     expect(dep.organization == expected.organization)
@@ -101,7 +101,8 @@ class LiteralTests extends munit.FunSuite {
 
   test("params order") {
     val depWithParams = dep"io.get-coursier::coursier:2.0.6,url=https://dl.cs/cs.jar,intransitive"
-    assert(depWithParams.userParams == Seq("url" -> Some("https://dl.cs/cs.jar"), "intransitive" -> None))
+    assert(depWithParams.userParams ==
+      Seq("url" -> Some("https://dl.cs/cs.jar"), "intransitive" -> None))
   }
 
   test("non-String interpolated values are rejected") {
@@ -131,7 +132,7 @@ class LiteralTests extends munit.FunSuite {
   }
 
   test("error messages show interpolated values as code") {
-    val theOrg = "org"
+    val theOrg    = "org"
     val modErrors = compileErrors("""mod"$theOrg"""")
     assert(modErrors.contains("malformed module: ${theOrg}"), modErrors)
     val depErrors = compileErrors("""dep"$theOrg"""")

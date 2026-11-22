@@ -32,8 +32,7 @@ class CovariantSet[+A] private (private val elements: List[A])
     else if (obj.isInstanceOf[CovariantSet[_]]) {
       val other = obj.asInstanceOf[CovariantSet[_]]
       elements.toSet == other.elements.toSet
-    }
-    else super.equals(obj)
+    } else super.equals(obj)
 
   // Must be consistent with equals above, that ignores the order of elements
   override def hashCode(): Int =
@@ -45,9 +44,10 @@ object CovariantSet extends GenericCompanion[CovariantSet] {
 
   implicit def cbf[A, B]: CanBuildFrom[CovariantSet[A], B, CovariantSet[B]] =
     new CanBuildFrom[CovariantSet[A], B, CovariantSet[B]] {
-      def apply(): scala.collection.mutable.Builder[B,dependency.CovariantSet[B]] =
+      def apply(): scala.collection.mutable.Builder[B, dependency.CovariantSet[B]] =
         newBuilder[B]
-      def apply(from: dependency.CovariantSet[A]): scala.collection.mutable.Builder[B,dependency.CovariantSet[B]] =
+      def apply(from: dependency.CovariantSet[A])
+        : scala.collection.mutable.Builder[B, dependency.CovariantSet[B]] =
         newBuilder[B]
     }
 

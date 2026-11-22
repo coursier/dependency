@@ -15,6 +15,7 @@ class CovariantSetTests extends munit.FunSuite {
   test("dependencies in hash-based collections") {
     val deps = (1 to 10).map(i => Dependency("org", s"name$i", "1.0"))
     expect(deps.toSet.contains(Dependency("org", "name1", "1.0")))
-    expect(List(Dependency("org", "name", "1.0"), Dependency("org", "name", "1.0")).distinct.size == 1)
+    expect(List(Dependency("org", "name", "1.0"), Dependency("org", "name", "1.0")).distinct.size ==
+      1)
   }
 }

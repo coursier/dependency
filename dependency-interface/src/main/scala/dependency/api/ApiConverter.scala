@@ -23,7 +23,7 @@ object ApiConverter {
     coursierapi.Module.of(mod.organization, mod.name, javaMap(mod.attributes))
 
   def dependency(dep: _root_.dependency.Dependency): coursierapi.Dependency = {
-    val mod  = module(dep.module)
+    val mod = module(dep.module)
     var dep0 = coursierapi.Dependency.of(mod, dep.version)
     if (dep.exclude.nonEmpty)
       dep0 = dep0.withExclusion {
@@ -31,7 +31,10 @@ object ApiConverter {
           dep.exclude
             .toSet[_root_.dependency.Module]
             .map { mod =>
-              new java.util.AbstractMap.SimpleEntry(mod.organization, mod.name) : java.util.Map.Entry[String, String]
+              new java.util.AbstractMap.SimpleEntry(
+                mod.organization,
+                mod.name
+              ): java.util.Map.Entry[String, String]
             }
         }
       }

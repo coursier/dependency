@@ -4,7 +4,7 @@ object ScalaVersion {
 
   // adapted from https://github.com/com-lihaoyi/mill/blob/5a62e25c031bc809386f6f9a9962154d990139b4/scalalib/api/src/ZincWorkerApi.scala#L83-L132
 
-  private val ReleaseVersion         = raw"""(\d+)\.(\d+)\.(\d+)""".r
+  private val ReleaseVersion = raw"""(\d+)\.(\d+)\.(\d+)""".r
   // pre-releases of x.y.z with z > 0 (RCs, snapshots, …) are compatible with x.y
   private val MinorPreReleaseVersion = raw"""(\d+)\.(\d+)\.([1-9]\d*)-.+""".r
   private val DottyVersion           = raw"""0\.(\d+)\.(\d+).*""".r

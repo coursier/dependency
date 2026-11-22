@@ -23,22 +23,25 @@ class ModuleLiteralMacros(override val c: whitebox.Context) extends LiteralMacro
       case NoAttributes =>
         (tq"_root_.dependency.NoAttributes.type", q"_root_.dependency.NoAttributes")
       case ScalaNameAttributes(fullCrossVersion, platform) =>
-        val tpe0 = tq"_root_.dependency.ScalaNameAttributes"
-        val expr0 = q"_root_.dependency.ScalaNameAttributes(${booleanOptExpr(fullCrossVersion)}, ${booleanOptExpr(platform)})"
+        val tpe0  = tq"_root_.dependency.ScalaNameAttributes"
+        val expr0 =
+          q"_root_.dependency.ScalaNameAttributes(${booleanOptExpr(fullCrossVersion)}, ${booleanOptExpr(platform)})"
         (tpe0, expr0)
     }
     (tpe, expr)
   }
 
   private def stringStringMap(map: Map[String, String], mappings: Mappings): c.Tree = {
-    val entries = map.toVector.sorted.map { case (k, v) => q"_root_.scala.Tuple2(${applyMappings(k, mappings)}, ${applyMappings(v, mappings)})" }
+    val entries = map.toVector.sorted.map { case (k, v) =>
+      q"_root_.scala.Tuple2(${applyMappings(k, mappings)}, ${applyMappings(v, mappings)})"
+    }
     q"_root_.scala.collection.immutable.Map[_root_.java.lang.String, _root_.java.lang.String](..$entries)"
   }
 
   protected def moduleExpr(mod: AnyModule, mappings: Mappings): (Tree, c.Tree) = {
     val (nameAttrTpe, nameAttr) = nameAttributesExpr(mod.nameAttributes)
-    val attr = stringStringMap(mod.attributes, mappings)
-    val expr = q"""
+    val attr                    = stringStringMap(mod.attributes, mappings)
+    val expr                    = q"""
       _root_.dependency.ModuleLike[$nameAttrTpe](
         ${applyMappings(mod.organization, mappings)},
         ${applyMappings(mod.name, mappings)},
@@ -53,9 +56,9 @@ class ModuleLiteralMacros(override val c: whitebox.Context) extends LiteralMacro
     val inputs = unsafeGetPrefixStrings()
     checkArgCount(inputs, args)
     val mappings0 = mappings(args)
-    val input0 = input(inputs, mappings0)
+    val input0    = input(inputs, mappings0)
     ModuleParser.parse(input0) match {
-      case Left(msg) => c.abort(c.enclosingPosition, userMessage(msg, mappings0))
+      case Left(msg)  => c.abort(c.enclosingPosition, userMessage(msg, mappings0))
       case Right(mod) =>
         val (_, expr) = moduleExpr(mod, mappings0)
         expr

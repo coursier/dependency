@@ -30,7 +30,7 @@ final case class DependencyLike[+A <: NameAttributes, +E <: NameAttributes](
   private lazy val inlineConfiguration: Option[String] =
     userParams.filter(_._1 == DependencyLike.inlineConfigurationParam) match {
       case Seq((_, Some(config))) if config.nonEmpty && !config.contains(",") => Some(config)
-      case _ => None
+      case _                                                                  => None
     }
 
   private def excludeString: String =
@@ -39,7 +39,7 @@ final case class DependencyLike[+A <: NameAttributes, +E <: NameAttributes](
     userParams
       .filter(_._1 != DependencyLike.inlineConfigurationParam || inlineConfiguration.isEmpty)
       .map {
-        case (k, None) => k
+        case (k, None)    => k
         case (k, Some(v)) => s"$k=$v"
       }
       .sorted

@@ -6,41 +6,43 @@ import com.eed3si9n.expecty.Expecty.expect
 class ModuleParserTests extends munit.FunSuite {
 
   test("simple") {
-    val res = ModuleParser.parse("org:name")
+    val res      = ModuleParser.parse("org:name")
     val expected = Right(Module("org", "name"))
     expect(res == expected)
   }
 
   test("scala") {
-    val res = ModuleParser.parse("org::name")
+    val res      = ModuleParser.parse("org::name")
     val expected = Right(ScalaModule("org", "name"))
     expect(res == expected)
   }
 
   test("scala full cross-version") {
-    val res = ModuleParser.parse("org:::name")
+    val res      = ModuleParser.parse("org:::name")
     val expected = Right(ScalaModule("org", "name", fullCrossVersion = true))
     expect(res == expected)
   }
 
   test("attributes") {
-    val res = ModuleParser.parse("org:name;scala=2.12;sbt=1.0")
+    val res      = ModuleParser.parse("org:name;scala=2.12;sbt=1.0")
     val expected = Right(Module("org", "name", Map("scala" -> "2.12", "sbt" -> "1.0")))
     expect(res == expected)
   }
 
   test("attributes in scala") {
-    val res = ModuleParser.parse("org::name;scala=2.12;sbt=1.0")
-    val expected = Right(ScalaModule("org", "name").copy(attributes = Map("scala" -> "2.12", "sbt" -> "1.0")))
+    val res      = ModuleParser.parse("org::name;scala=2.12;sbt=1.0")
+    val expected =
+      Right(ScalaModule("org", "name").copy(attributes = Map("scala" -> "2.12", "sbt" -> "1.0")))
     expect(res == expected)
   }
 
   test("attributes in scala full cross-version") {
-    val res = ModuleParser.parse("org:::name;scala=2.12;sbt=1.0")
-    val expected = Right(ScalaModule("org", "name", fullCrossVersion = true).copy(attributes = Map("scala" -> "2.12", "sbt" -> "1.0")))
+    val res      = ModuleParser.parse("org:::name;scala=2.12;sbt=1.0")
+    val expected = Right(ScalaModule("org", "name", fullCrossVersion = true).copy(attributes =
+      Map("scala" -> "2.12", "sbt" -> "1.0")
+    ))
     expect(res == expected)
   }
-
 
   test("empty org") {
     val res = ModuleParser.parse(":name")
@@ -126,7 +128,7 @@ class ModuleParserTests extends munit.FunSuite {
   }
 
   test("attribute values can contain '='") {
-    val res = ModuleParser.parse("org:name;a=b=c")
+    val res      = ModuleParser.parse("org:name;a=b=c")
     val expected = Right(Module("org", "name", Map("a" -> "b=c")))
     expect(res == expected)
   }
