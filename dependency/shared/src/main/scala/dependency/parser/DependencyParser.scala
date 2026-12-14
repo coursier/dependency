@@ -51,10 +51,12 @@ object DependencyParser {
 
   private def splitRemainingPart(input: String, acceptInlineConfiguration: Boolean): (String, Option[String], Seq[String]) = {
 
-    def simpleSplit(s: String): (String, Seq[String]) =
-      s.split(ModuleParser.paramSeparator) match {
-        case Array(coordsEnd, attrs @ _*) => (coordsEnd, attrs)
-      }
+    // empty parameters, like in "org:name:1.0," or "org:name:1.0,,a=b", are ignored
+    def simpleSplit(s: String): (String, Seq[String]) = {
+      // with a negative limit, split always returns at least one element
+      val split = s.split(ModuleParser.paramSeparator, -1)
+      (split.head, split.tail.filter(_.nonEmpty).toSeq)
+    }
 
     val splitAtOpt =
       if (input.startsWith("[") || input.startsWith("(")) {

@@ -155,4 +155,15 @@ class DependencyParserTests extends munit.FunSuite {
     val res = DependencyParser.parse("org::name:1.\\2")
     expect(res.isLeft)
   }
+
+  test("empty params") {
+    expect(DependencyParser.parse("org:name,") == Right(Dependency("org", "name", "")))
+    expect(DependencyParser.parse("org:name:,") == Right(Dependency("org", "name", "")))
+    expect(DependencyParser.parse("org:name:1.2,") == Right(Dependency("org", "name", "1.2")))
+    expect(DependencyParser.parse("org:name:[1.0,2.0),") == Right(Dependency("org", "name", "[1.0,2.0)")))
+    expect(
+      DependencyParser.parse("org:name:1.2,,intransitive,") ==
+        Right(Dependency("org", "name", "1.2").copy(userParams = Seq("intransitive" -> None)))
+    )
+  }
 }
