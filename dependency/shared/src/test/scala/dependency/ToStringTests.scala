@@ -67,4 +67,20 @@ class ToStringTests extends munit.FunSuite {
     expect(str == expected)
   }
 
+  test("scala module platform with attributes") {
+    val mod = ScalaModule("org", "name", fullCrossVersion = false, platform = true, attributes = Map("a" -> "b"))
+    val str = mod.render
+    val expected = "org::name;a=b:"
+    expect(str == expected)
+    expect(parser.ModuleParser.parse(str) == Right(mod))
+  }
+
+  test("scala dependency platform with attributes") {
+    val mod = ScalaModule("org", "name", fullCrossVersion = true, platform = true, attributes = Map("a" -> "b"))
+    val dep = ScalaDependency(mod, "1.2")
+    val str = dep.render
+    val expected = "org:::name;a=b::1.2"
+    expect(str == expected)
+    expect(parser.DependencyParser.parse(str) == Right(dep))
+  }
 }

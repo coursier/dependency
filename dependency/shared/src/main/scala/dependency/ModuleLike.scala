@@ -21,7 +21,8 @@ final case class ModuleLike[+A <: NameAttributes](
   def render: String =
     render(":")
   def render(separator: String): String =
-    s"$organization$separator${nameAttributes.render(name, separator)}$attributesString"
+    // attributes go right after the name, before the trailing separator of platform modules
+    s"$organization$separator${nameAttributes.render(name + attributesString, separator)}"
   override def toString: String =
     render
 }
