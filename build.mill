@@ -68,15 +68,17 @@ trait DependencyPublishModule extends PublishModule {
 }
 
 trait DependencyMima extends Mima with DependencyPublishModule {
+  // Released versions that HEAD derives from, HEAD excluded
   def mimaPreviousVersions: T[Seq[String]] = Task.Input {
-    val current = os.proc("git", "describe", "--tags", "--match", "v*")
-      .call(cwd = BuildCtx.workspaceRoot)
-      .out.trim()
-    os.proc("git", "tag", "-l")
-      .call(cwd = BuildCtx.workspaceRoot)
-      .out.lines()
-      .filter(_ != current)
-      .filter(_.startsWith("v"))
+    def tags(args: String*): Seq[String] =
+      os.proc("git", "tag", "-l", "v*", args)
+        .call(cwd = BuildCtx.workspaceRoot)
+        .out.lines()
+        .map(_.trim)
+        .filter(_.nonEmpty)
+    val current = tags("--points-at", "HEAD").toSet
+    tags("--merged", "HEAD")
+      .filter(!current.contains(_))
       .filter(!_.contains("-"))
       .map(_.stripPrefix("v"))
       .filter(!_.startsWith("0.0."))
