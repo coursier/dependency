@@ -11,6 +11,13 @@ private[literal] final case class Mappings(mappings: List[(String, QExpr[String]
     (inputs.zip(mappings).flatMap { case (s, (id, _)) => Seq(s, id) } ++ inputs.drop(mappings.length)).mkString
 
 
+  // Substitutes the placeholders of interpolated values in msg back with their code
+  def userMessage(msg: String)(using Quotes): String =
+    mappings.foldLeft(msg) {
+      case (acc, (id, expr)) =>
+        acc.replace(id, "${" + expr.show + "}")
+    }
+
   private def indices(str: String, subString: String): List[Int] = {
     def helper(from: Int): List[Int] = {
       val idx = str.indexOf(subString, from)

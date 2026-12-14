@@ -165,7 +165,7 @@ object Extensions {
 
     ModuleParser.parse(input) match {
       case Left(msg) =>
-        quotes.reflect.report.errorAndAbort(s"parsing module failed: $msg")
+        quotes.reflect.report.errorAndAbort(s"parsing module failed: ${mappings.userMessage(msg)}")
       case Right(mod) =>
         module(mod, mappings)
     }
@@ -179,7 +179,7 @@ object Extensions {
 
     DependencyParser.parse(input) match {
       case Left(msg) =>
-        quotes.reflect.report.errorAndAbort(s"parsing dependency failed: $msg")
+        quotes.reflect.report.errorAndAbort(s"parsing dependency failed: ${mappings.userMessage(msg)}")
       case Right(dep) =>
         dependency(dep, mappings)
     }

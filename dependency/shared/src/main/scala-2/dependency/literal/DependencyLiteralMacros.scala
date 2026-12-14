@@ -47,7 +47,7 @@ class DependencyLiteralMacros(override val c: whitebox.Context) extends ModuleLi
     val mappings0 = mappings(args)
     val input0 = input(inputs, mappings0)
     DependencyParser.parse(input0) match {
-      case Left(msg) => c.abort(c.enclosingPosition, msg)
+      case Left(msg) => c.abort(c.enclosingPosition, userMessage(msg, mappings0))
       case Right(dep) => dependencyExpr(dep, mappings0)
     }
   }

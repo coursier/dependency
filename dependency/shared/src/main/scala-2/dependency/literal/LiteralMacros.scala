@@ -67,6 +67,13 @@ abstract class LiteralMacros(val c: whitebox.Context) {
 
   def mappings(args: Seq[c.Tree]): Mappings =
     args.map(arg => (UUID.randomUUID().toString.filter(_ != '-'), arg))
+  // Substitutes the placeholders of interpolated values in msg back with their code
+  protected def userMessage(msg: String, mappings: Mappings): String =
+    mappings.foldLeft(msg) {
+      case (acc, (id, tree)) =>
+        acc.replace(id, "${" + showCode(tree) + "}")
+    }
+
   def input(inputs: Seq[String], mappings: Mappings): String =
     (inputs.zip(mappings).flatMap { case (s, (id, _)) => Seq(s, id) } ++ inputs.drop(mappings.length)).mkString
 }

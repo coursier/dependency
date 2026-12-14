@@ -129,4 +129,12 @@ class LiteralTests extends munit.FunSuite {
     expect(mod0 == Module("org", "name"))
     expect(count == 1)
   }
+
+  test("error messages show interpolated values as code") {
+    val theOrg = "org"
+    val modErrors = compileErrors("""mod"$theOrg"""")
+    assert(modErrors.contains("malformed module: ${theOrg}"), modErrors)
+    val depErrors = compileErrors("""dep"$theOrg"""")
+    assert(depErrors.contains("malformed module: ${theOrg}"), depErrors)
+  }
 }
