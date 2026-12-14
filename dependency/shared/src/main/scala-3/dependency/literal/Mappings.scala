@@ -83,6 +83,11 @@ object Mappings {
           argsExpr
         )
     }
+    // inputs are the parts of the StringContext, there must be one more of them than args
+    if (inputs.length != args.length + 1)
+      quotes.reflect.report.errorAndAbort(
+        s"Expected ${inputs.length - 1} interpolated value(s), got ${args.length}"
+      )
     val mappings = args.toList.map { arg =>
       val id = UUID.randomUUID().toString.filter(_ != '-')
       (id, arg)

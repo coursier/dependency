@@ -137,4 +137,13 @@ class LiteralTests extends munit.FunSuite {
     val depErrors = compileErrors("""dep"$theOrg"""")
     assert(depErrors.contains("malformed module: ${theOrg}"), depErrors)
   }
+
+  test("reject wrong number of interpolated values") {
+    assert(compileErrors("""StringContext("org:name").mod("extra")""").nonEmpty)
+    assert(compileErrors("""StringContext("org:", "").mod()""").nonEmpty)
+    assert(compileErrors("""StringContext("org:name:1.0").dep("extra")""").nonEmpty)
+    assert(compileErrors("""StringContext("org:name:", "").dep()""").nonEmpty)
+    // sanity check
+    assert(compileErrors("""StringContext("org:", "").mod("name")""").isEmpty)
+  }
 }

@@ -44,6 +44,7 @@ class DependencyLiteralMacros(override val c: whitebox.Context) extends ModuleLi
 
   def dependency(args: c.Tree*): c.Tree = {
     val inputs = unsafeGetPrefixStrings()
+    checkArgCount(inputs, args)
     val mappings0 = mappings(args)
     val input0 = input(inputs, mappings0)
     DependencyParser.parse(input0) match {

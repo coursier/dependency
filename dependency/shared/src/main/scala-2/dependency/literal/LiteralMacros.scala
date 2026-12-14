@@ -65,6 +65,14 @@ abstract class LiteralMacros(val c: whitebox.Context) {
     c.Expr(tree)
   }
 
+  // inputs are the parts of the StringContext, there must be one more of them than args
+  protected def checkArgCount(inputs: Seq[String], args: Seq[c.Tree]): Unit =
+    if (inputs.length != args.length + 1)
+      c.abort(
+        c.enclosingPosition,
+        s"Expected ${inputs.length - 1} interpolated value(s), got ${args.length}"
+      )
+
   def mappings(args: Seq[c.Tree]): Mappings =
     args.map(arg => (UUID.randomUUID().toString.filter(_ != '-'), arg))
   // Substitutes the placeholders of interpolated values in msg back with their code
