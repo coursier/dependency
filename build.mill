@@ -90,12 +90,15 @@ trait DependencyMima extends Mima with DependencyPublishModule {
   }
 }
 
-// Keep only the first 3 components of the version, and increase the last one
+// Keep only the first 3 components of the version, and increase the last one, unless
+// the version is a pre-release (like 0.4.0-M1), whose final version (0.4.0) is still to come
 private def nextSnapshotVersion(version: String): String = {
   val parts = version.split('.').take(3).toVector
-  val bumped = parts.last.takeWhile(_.isDigit) match {
-    case "" => parts.last
-    case n  => (n.toInt + 1).toString
+  val last = parts.last
+  val bumped = last.takeWhile(_.isDigit) match {
+    case ""                          => last
+    case n if n.length < last.length => n
+    case n                           => (n.toInt + 1).toString
   }
   (parts.init :+ bumped).mkString(".") + "-SNAPSHOT"
 }
