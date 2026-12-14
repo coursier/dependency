@@ -105,7 +105,7 @@ class ModuleParserTests extends munit.FunSuite {
     expect(res.isLeft)
   }
   test("reject backslash in name") {
-    val res = ModuleParser.parse("o\\rg::\\name")
+    val res = ModuleParser.parse("org::\\name")
     expect(res.isLeft)
   }
 
