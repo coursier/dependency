@@ -39,14 +39,21 @@ abstract class LiteralMacros(val c: whitebox.Context) {
     helper(0)
   }
 
-  private def insertExpr(str: String, indices: List[(Int, Int, c.Expr[Any])]): c.Tree =
-    indices match {
-      case Nil => q"$str"
-      case (idx, idLen, insert) :: tail =>
-        val (prefix, suffix) = str.splitAt(idx)
-        val prefixExpr = insertExpr(prefix, tail)
-        q"$prefixExpr + $insert + ${suffix.substring(idLen)}"
+  // substitutions must be sorted by index. Each interpolated value is checked not to be null
+  // (rather than being converted to "null"), and empty literal parts are left out.
+  private def insertExpr(str: String, substitutions: List[(Int, Int, c.Tree)]): c.Tree = {
+    def literal(s: String): List[c.Tree] =
+      if (s.isEmpty) Nil else List(q"$s")
+    val (parts, end) = substitutions.foldLeft((List.empty[c.Tree], 0)) {
+      case ((acc, from), (idx, idLen, insert)) =>
+        val checked = q"_root_.dependency.literal.LiteralChecks.nonNull($insert, ${showCode(insert)})"
+        (acc ::: literal(str.substring(from, idx)) ::: List(checked), idx + idLen)
     }
+    parts ::: literal(str.substring(end)) match {
+      case Nil => q"$str"
+      case h :: t => t.foldLeft(h)((acc, part) => q"$acc + $part")
+    }
+  }
 
   protected final type Mappings = Seq[(String, c.Tree)]
 
@@ -57,10 +64,10 @@ abstract class LiteralMacros(val c: whitebox.Context) {
       .flatMap {
         case ((id, expr), i) =>
           val indices0 = indices(str, id)
-          indices0.map(idx => (idx, id.length, c.Expr(expr)))
+          indices0.map(idx => (idx, id.length, expr))
       }
       .toList
-      .sortBy(-_._1)
+      .sortBy(_._1)
     val tree = insertExpr(str, substitutions)
     c.Expr(tree)
   }

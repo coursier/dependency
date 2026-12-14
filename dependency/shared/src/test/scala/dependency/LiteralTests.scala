@@ -146,4 +146,18 @@ class LiteralTests extends munit.FunSuite {
     // sanity check
     assert(compileErrors("""StringContext("org:", "").mod("name")""").isEmpty)
   }
+
+  test("reject null interpolated values") {
+    val nullStr: String = null
+    def checkThrows(f: => Any): Unit = {
+      val e = intercept[IllegalArgumentException](f)
+      assert(e.getMessage.contains("${nullStr}"), e.getMessage)
+    }
+    checkThrows(dep"org:name:$nullStr")
+    checkThrows(dep"org:name:1.$nullStr")
+    checkThrows(dep"org:name:1.0,classifier=$nullStr")
+    checkThrows(dep"org:name:1.0,exclude=org%$nullStr")
+    checkThrows(mod"$nullStr:name")
+    checkThrows(mod"org:name;a=$nullStr")
+  }
 }

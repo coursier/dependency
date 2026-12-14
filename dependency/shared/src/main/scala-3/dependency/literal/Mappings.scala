@@ -27,14 +27,21 @@ private[literal] final case class Mappings(mappings: List[(String, QExpr[String]
     helper(0)
   }
 
-  private def insertExpr(str: String, substitutions: List[(Int, Int, QExpr[String])])(using Quotes): QExpr[String] =
-    substitutions match {
-      case Nil => QExpr(str)
-      case (idx, idLen, insert) :: tail =>
-        val (prefix, suffix) = str.splitAt(idx)
-        val prefixExpr = insertExpr(prefix, tail)
-        '{$prefixExpr + $insert + ${QExpr(suffix.substring(idLen))}}
+  // substitutions must be sorted by index. Each interpolated value is checked not to be null
+  // (rather than being converted to "null"), and empty literal parts are left out.
+  private def insertExpr(str: String, substitutions: List[(Int, Int, QExpr[String])])(using Quotes): QExpr[String] = {
+    def literal(s: String): List[QExpr[String]] =
+      if (s.isEmpty) Nil else List(QExpr(s))
+    val (parts, end) = substitutions.foldLeft((List.empty[QExpr[String]], 0)) {
+      case ((acc, from), (idx, idLen, insert)) =>
+        val checked = '{LiteralChecks.nonNull($insert, ${QExpr(insert.show)})}
+        (acc ::: literal(str.substring(from, idx)) ::: List(checked), idx + idLen)
     }
+    parts ::: literal(str.substring(end)) match {
+      case Nil => QExpr(str)
+      case h :: t => t.foldLeft(h)((acc, part) => '{$acc + $part})
+    }
+  }
 
   def Expr(str: String)(using Quotes): QExpr[String] = {
 
@@ -44,7 +51,7 @@ private[literal] final case class Mappings(mappings: List[(String, QExpr[String]
           val indices0 = indices(str, id)
           indices0.map(idx => (idx, id.length, expr))
       }
-      .sortBy(-_._1)
+      .sortBy(_._1)
 
     insertExpr(str, substitutions)
   }
