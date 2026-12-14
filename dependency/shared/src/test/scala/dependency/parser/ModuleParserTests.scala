@@ -109,4 +109,25 @@ class ModuleParserTests extends munit.FunSuite {
     expect(res.isLeft)
   }
 
+  test("reject empty name before attributes") {
+    expect(ModuleParser.parse("org:;").isLeft)
+    expect(ModuleParser.parse("org:;;;").isLeft)
+    expect(ModuleParser.parse("org:;a=b").isLeft)
+    expect(ModuleParser.parse("org::;a=b").isLeft)
+    expect(DependencyParser.parse("org:;").isLeft)
+    expect(DependencyParser.parse("org:;a=b:1.2").isLeft)
+  }
+
+  test("reject empty attributes") {
+    expect(ModuleParser.parse("org:name;").isLeft)
+    expect(ModuleParser.parse("org:name;a=b;").isLeft)
+    expect(ModuleParser.parse("org:name;;a=b").isLeft)
+    expect(ModuleParser.parse("org:name;=b").isLeft)
+  }
+
+  test("attribute values can contain '='") {
+    val res = ModuleParser.parse("org:name;a=b=c")
+    val expected = Right(Module("org", "name", Map("a" -> "b=c")))
+    expect(res == expected)
+  }
 }

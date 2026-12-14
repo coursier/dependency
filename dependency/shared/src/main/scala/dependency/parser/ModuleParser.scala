@@ -68,18 +68,24 @@ object ModuleParser {
 
   private def parseNamePart(input: String): Either[String, (String, Map[String, String])] = {
 
-    val split = input.split(';')
-    val malformedAttrs = split.tail.exists(!_.contains("="))
+    // with a negative limit, split doesn't drop trailing empty strings, and always
+    // returns at least one element
+    val split = input.split(";", -1)
+    val name = split.head
+    val attributes = split.tail
+    // each attribute must be like key=value, with a non-empty key
+    val malformedAttrs = attributes.exists(_.indexOf('=') <= 0)
 
-    if (malformedAttrs)
+    if (name.isEmpty)
+      Left(s"empty module name in $input")
+    else if (malformedAttrs)
       Left(s"malformed attribute(s) in $input")
     else {
-      val name = split.head
-      val attributes = split.tail.map(_.split("=", 2)).map {
-        case Array(key, value) =>
-          key -> value
+      val attributesMap = attributes.map { attr =>
+        val idx = attr.indexOf('=')
+        attr.substring(0, idx) -> attr.substring(idx + 1)
       }
-      Right((name, attributes.toMap))
+      Right((name, attributesMap.toMap))
     }
   }
 
