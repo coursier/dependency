@@ -58,11 +58,21 @@ object DependencyParser {
       (split.head, split.tail.filter(_.nonEmpty).toSeq)
     }
 
-    val splitAtOpt =
-      if (input.startsWith("[") || input.startsWith("(")) {
-        val idx = input.indexWhere(c => c == ']' || c == ')')
-        Some(idx + 1).filter(_ >= 1)
+    // Version intervals, like "[1.0,2.0)", contain commas, so we look for their end before
+    // splitting params. Unions of intervals, like "(,1.0],[1.2,)", are accepted too.
+    def intervalEnd(from: Int): Option[Int] = {
+      val idx = input.indexWhere(c => c == ']' || c == ')', from)
+      if (idx < 0) None
+      else {
+        val end = idx + 1
+        val followedByInterval = input.startsWith(",[", end) || input.startsWith(",(", end)
+        if (followedByInterval) intervalEnd(end + 2).orElse(Some(end))
+        else Some(end)
       }
+    }
+
+    val splitAtOpt =
+      if (input.startsWith("[") || input.startsWith("(")) intervalEnd(1)
       else None
 
     val (versionPart, attrs0) = splitAtOpt match {

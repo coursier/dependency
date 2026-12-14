@@ -188,4 +188,17 @@ class DependencyParserTests extends munit.FunSuite {
       expect(res == Right(dep))
     }
   }
+
+  test("version interval") {
+    val res = DependencyParser.parse("org:name:[1.0,2.0),intransitive")
+    val expected = Right(Dependency("org", "name", "[1.0,2.0)").copy(userParams = Seq("intransitive" -> None)))
+    expect(res == expected)
+  }
+
+  test("union of version intervals") {
+    expect(DependencyParser.parse("org:name:(,1.0],[1.2,)") == Right(Dependency("org", "name", "(,1.0],[1.2,)")))
+    val res = DependencyParser.parse("org:name:[1.0,1.1),[1.2,1.3),(1.4,),intransitive")
+    val expected = Right(Dependency("org", "name", "[1.0,1.1),[1.2,1.3),(1.4,)").copy(userParams = Seq("intransitive" -> None)))
+    expect(res == expected)
+  }
 }
