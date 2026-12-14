@@ -65,9 +65,20 @@ private[literal] final case class Mappings(mappings: List[(String, QExpr[String]
 
 object Mappings {
   def from(inputs: Seq[String], argsExpr: QExpr[Seq[String]])(using Quotes): Mappings = {
-    val mappings = (0 until (inputs.length - 1)).toList.map { idx =>
+    // Splicing each argument expression individually, so that each of them is
+    // evaluated only once (splicing argsExpr itself would evaluate all of them
+    // anew for each argument)
+    val args = argsExpr match {
+      case Varargs(args0) => args0
+      case _ =>
+        quotes.reflect.report.errorAndAbort(
+          "Interpolated values must be passed individually",
+          argsExpr
+        )
+    }
+    val mappings = args.toList.map { arg =>
       val id = UUID.randomUUID().toString.filter(_ != '-')
-      (id, '{${argsExpr}.apply(${QExpr(idx)})})
+      (id, arg)
     }
     Mappings(mappings)
   }

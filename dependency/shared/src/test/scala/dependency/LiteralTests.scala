@@ -115,4 +115,18 @@ class LiteralTests extends munit.FunSuite {
     assert(compileErrors("""dep"org:name:${ver.get}"""").isEmpty)
     assert(compileErrors("""mod"org:name${num.toString}"""").isEmpty)
   }
+
+  test("interpolated values are evaluated once") {
+    var orgCount, nameCount, verCount = 0
+    val dep0 = dep"${orgCount += 1; "org"}:${nameCount += 1; "name"}:${verCount += 1; "1.0"}"
+    expect(dep0 == Dependency("org", "name", "1.0"))
+    expect(orgCount == 1)
+    expect(nameCount == 1)
+    expect(verCount == 1)
+
+    var count = 0
+    val mod0 = mod"org:${count += 1; "name"}"
+    expect(mod0 == Module("org", "name"))
+    expect(count == 1)
+  }
 }
