@@ -166,4 +166,26 @@ class DependencyParserTests extends munit.FunSuite {
         Right(Dependency("org", "name", "1.2").copy(userParams = Seq("intransitive" -> None)))
     )
   }
+
+  test("reject invalid characters in exclusions") {
+    expect(DependencyParser.parse("org:name:1.2,exclude=o/rg%name").isLeft)
+    expect(DependencyParser.parse("org:name:1.2,exclude=org%n\\ame").isLeft)
+    expect(DependencyParser.parse("org:name:1.2,exclude=org%%n/ame").isLeft)
+  }
+
+  test("exclusions round-trip") {
+    val exclusions = Seq[AnyModule](
+      Module("org", "name"),
+      Module("org", "*", Map("k" -> "v")),
+      ScalaModule("org", "name"),
+      ScalaModule("org", "name", fullCrossVersion = true),
+      ScalaModule("org", "name", fullCrossVersion = false, platform = true),
+      ScalaModule("org", "name", fullCrossVersion = true, platform = true, attributes = Map("k" -> "v"))
+    )
+    for (excl <- exclusions) {
+      val dep = DependencyLike(Module("a", "b"), "1.0", CovariantSet(excl))
+      val res = DependencyParser.parse(dep.render)
+      expect(res == Right(dep))
+    }
+  }
 }

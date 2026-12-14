@@ -3,11 +3,11 @@ package parser
 
 object DependencyParser {
 
+  // Accepts the same syntax as ModuleParser.parse (so that rendered exclusions parse back), with
+  // '%' rather than ':' as separator
   private def parseExclude(input: String): Either[String, AnyModule] =
-    input.split("%", -1) match {
-      case Array(org, "", name) if org.nonEmpty && name.nonEmpty => Right(ScalaModule(org, name))
-      case Array(org, name) if org.nonEmpty && name.nonEmpty => Right(Module(org, name))
-      case _ => Left(s"Unrecognized excluded module: '$input' (expected: org%name or org%%name)")
+    ModuleParser.parse(input, "%").left.map { err =>
+      s"Unrecognized excluded module: '$input' (expected: org%name or org%%name): $err"
     }
 
   private def parseParam(input: String): (String, Option[String]) =

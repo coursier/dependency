@@ -20,9 +20,16 @@ object ModuleParser {
     * Two semi-columns after the org part is interpreted as a scala module. E.g. if
     * the scala version is 2.13., org::name is equivalent to org:name_2.13.
     */
-  def parse(input: String): Either[String, AnyModule] = {
+  def parse(input: String): Either[String, AnyModule] =
+    parse(input, argSeparator)
 
-    val parts = input.split(argSeparator, -1).map(Some(_).filter(_.nonEmpty))
+  /**
+    * Same as `parse(input)`, but with `separator` separating the org and name parts, rather than
+    * ':'. Used for exclusions in dependencies, like `org%%name`.
+    */
+  private[dependency] def parse(input: String, separator: String): Either[String, AnyModule] = {
+
+    val parts = input.split(java.util.regex.Pattern.quote(separator), -1).map(Some(_).filter(_.nonEmpty))
 
     val values = parts match {
       case Array(Some(org), Some(name))                             => Right((org, name, NoAttributes))
