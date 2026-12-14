@@ -86,13 +86,6 @@ trait DependencyMima extends Mima with DependencyPublishModule {
       .sorted
       .map(_.repr)
   }
-  // Remove once 0.3.0 is out
-  def mimaPreviousArtifacts = Task {
-    val versions     = mimaPreviousVersions()
-    val organization = pomSettings().organization
-    val artifactId0  = artifactId()
-    versions.map(version => mvn"$organization:$artifactId0:$version")
-  }
 }
 
 // Keep only the first 3 components of the version, and increase the last one
