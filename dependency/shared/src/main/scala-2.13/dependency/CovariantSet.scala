@@ -8,7 +8,8 @@ import scala.collection.mutable.Builder
 class CovariantSet[+A] private (private val elements: List[A])
   extends Iterable[A]
   with IterableOps[A, CovariantSet, CovariantSet[A]]
-  with IterableFactoryDefaults[A, CovariantSet] {
+  with IterableFactoryDefaults[A, CovariantSet]
+  with Serializable {
 
   protected[this] override def className: String = "CovariantSet"
 
@@ -31,6 +32,10 @@ class CovariantSet[+A] private (private val elements: List[A])
       elements.toSet == other.elements.toSet
     }
     else super.equals(obj)
+
+  // Must be consistent with equals above, that ignores the order of elements
+  override def hashCode(): Int =
+    elements.toSet.hashCode()
 
 }
 
