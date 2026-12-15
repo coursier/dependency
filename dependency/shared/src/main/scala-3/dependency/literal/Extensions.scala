@@ -12,7 +12,7 @@ object Extensions {
   private def inputStrings(strCtxExpr: Expr[StringContext])(using Quotes): Seq[String] =
     strCtxExpr.value match {
       case None =>
-        quotes.reflect.report.errorAndAbort("StringContext args must be statically known")
+        quotes.reflect.report.errorAndAbort("StringContext args must be statically known", strCtxExpr)
       case Some(sc) =>
         sc.parts
     }
@@ -165,7 +165,7 @@ object Extensions {
 
     ModuleParser.parse(input) match {
       case Left(msg) =>
-        quotes.reflect.report.errorAndAbort(s"parsing module failed: ${mappings.userMessage(msg)}")
+        quotes.reflect.report.errorAndAbort(s"parsing module failed: ${mappings.userMessage(msg)}", strCtxExpr)
       case Right(mod) =>
         module(mod, mappings)
     }
@@ -179,7 +179,7 @@ object Extensions {
 
     DependencyParser.parse(input) match {
       case Left(msg) =>
-        quotes.reflect.report.errorAndAbort(s"parsing dependency failed: ${mappings.userMessage(msg)}")
+        quotes.reflect.report.errorAndAbort(s"parsing dependency failed: ${mappings.userMessage(msg)}", strCtxExpr)
       case Right(dep) =>
         dependency(dep, mappings)
     }
