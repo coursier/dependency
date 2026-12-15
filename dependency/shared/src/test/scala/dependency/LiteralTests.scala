@@ -115,4 +115,49 @@ class LiteralTests extends munit.FunSuite {
     assert(compileErrors("""dep"org:name:${ver.get}"""").isEmpty)
     assert(compileErrors("""mod"org:name${num.toString}"""").isEmpty)
   }
+
+  test("interpolated values are evaluated once") {
+    var orgCount, nameCount, verCount = 0
+    val dep0 = dep"${orgCount += 1; "org"}:${nameCount += 1; "name"}:${verCount += 1; "1.0"}"
+    expect(dep0 == Dependency("org", "name", "1.0"))
+    expect(orgCount == 1)
+    expect(nameCount == 1)
+    expect(verCount == 1)
+
+    var count = 0
+    val mod0 = mod"org:${count += 1; "name"}"
+    expect(mod0 == Module("org", "name"))
+    expect(count == 1)
+  }
+
+  test("error messages show interpolated values as code") {
+    val theOrg = "org"
+    val modErrors = compileErrors("""mod"$theOrg"""")
+    assert(modErrors.contains("malformed module: ${theOrg}"), modErrors)
+    val depErrors = compileErrors("""dep"$theOrg"""")
+    assert(depErrors.contains("malformed module: ${theOrg}"), depErrors)
+  }
+
+  test("reject wrong number of interpolated values") {
+    assert(compileErrors("""StringContext("org:name").mod("extra")""").nonEmpty)
+    assert(compileErrors("""StringContext("org:", "").mod()""").nonEmpty)
+    assert(compileErrors("""StringContext("org:name:1.0").dep("extra")""").nonEmpty)
+    assert(compileErrors("""StringContext("org:name:", "").dep()""").nonEmpty)
+    // sanity check
+    assert(compileErrors("""StringContext("org:", "").mod("name")""").isEmpty)
+  }
+
+  test("reject null interpolated values") {
+    val nullStr: String = null
+    def checkThrows(f: => Any): Unit = {
+      val e = intercept[IllegalArgumentException](f)
+      assert(e.getMessage.contains("${nullStr}"), e.getMessage)
+    }
+    checkThrows(dep"org:name:$nullStr")
+    checkThrows(dep"org:name:1.$nullStr")
+    checkThrows(dep"org:name:1.0,classifier=$nullStr")
+    checkThrows(dep"org:name:1.0,exclude=org%$nullStr")
+    checkThrows(mod"$nullStr:name")
+    checkThrows(mod"org:name;a=$nullStr")
+  }
 }

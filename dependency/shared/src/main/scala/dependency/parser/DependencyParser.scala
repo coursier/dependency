@@ -3,11 +3,11 @@ package parser
 
 object DependencyParser {
 
+  // Accepts the same syntax as ModuleParser.parse (so that rendered exclusions parse back), with
+  // '%' rather than ':' as separator
   private def parseExclude(input: String): Either[String, AnyModule] =
-    input.split("%", -1) match {
-      case Array(org, "", name) if org.nonEmpty && name.nonEmpty => Right(ScalaModule(org, name))
-      case Array(org, name) if org.nonEmpty && name.nonEmpty => Right(Module(org, name))
-      case _ => Left(s"Unrecognized excluded module: '$input' (expected: org%name or org%%name)")
+    ModuleParser.parse(input, "%").left.map { err =>
+      s"Unrecognized excluded module: '$input' (expected: org%name or org%%name): $err"
     }
 
   private def parseParam(input: String): (String, Option[String]) =
@@ -51,16 +51,28 @@ object DependencyParser {
 
   private def splitRemainingPart(input: String, acceptInlineConfiguration: Boolean): (String, Option[String], Seq[String]) = {
 
-    def simpleSplit(s: String): (String, Seq[String]) =
-      s.split(ModuleParser.paramSeparator) match {
-        case Array(coordsEnd, attrs @ _*) => (coordsEnd, attrs)
+    // empty parameters, like in "org:name:1.0," or "org:name:1.0,,a=b", are ignored
+    def simpleSplit(s: String): (String, Seq[String]) = {
+      // with a negative limit, split always returns at least one element
+      val split = s.split(ModuleParser.paramSeparator, -1)
+      (split.head, split.tail.filter(_.nonEmpty).toSeq)
+    }
+
+    // Version intervals, like "[1.0,2.0)", contain commas, so we look for their end before
+    // splitting params. Unions of intervals, like "(,1.0],[1.2,)", are accepted too.
+    def intervalEnd(from: Int): Option[Int] = {
+      val idx = input.indexWhere(c => c == ']' || c == ')', from)
+      if (idx < 0) None
+      else {
+        val end = idx + 1
+        val followedByInterval = input.startsWith(",[", end) || input.startsWith(",(", end)
+        if (followedByInterval) intervalEnd(end + 2).orElse(Some(end))
+        else Some(end)
       }
+    }
 
     val splitAtOpt =
-      if (input.startsWith("[") || input.startsWith("(")) {
-        val idx = input.indexWhere(c => c == ']' || c == ')')
-        Some(idx + 1).filter(_ >= 1)
-      }
+      if (input.startsWith("[") || input.startsWith("(")) intervalEnd(1)
       else None
 
     val (versionPart, attrs0) = splitAtOpt match {

@@ -118,4 +118,14 @@ class ScalaVersionTests extends munit.FunSuite {
     expect(bin == expected)
   }
 
+  test("Scala.js binary version, 0.x") {
+    expect(ScalaVersion.jsBinary("0.6.33") == Some("0.6"))
+    expect(ScalaVersion.jsBinary("0.6.0-M1") == Some("0.6"))
+    expect(ScalaVersion.jsBinary("0.5.6") == Some("0.5"))
+  }
+
+  test("Scala.js binary version, malformed") {
+    expect(ScalaVersion.jsBinary("0.6.").isEmpty)
+    expect(ScalaVersion.jsBinary("0.6.invalid").isEmpty)
+  }
 }

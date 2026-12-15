@@ -32,8 +32,9 @@ object ScalaVersion {
 
   def jsBinary(scalaJsVersion: String): Option[String] =
     scalaJsVersion match {
-      case _ if scalaJsVersion.startsWith("0.6.") =>
-        Some("0.6")
+      // before 1.0, binary versions were like "0.6"
+      case ScalaJsFullVersion("0", minor, _, _) =>
+        Some(s"0.$minor")
       case ScalaJsFullVersion(major, "0", "0", suffix) if suffix != null =>
         Some(s"$major.0$suffix")
       case ScalaJsFullVersion(major, _, _, _) =>

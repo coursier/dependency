@@ -23,6 +23,16 @@ class ApiTests extends munit.FunSuite {
     expect(csDep == expectedCsDep)
   }
 
+  test("intransitive=true") {
+    val dep = dep"io.get-coursier:coursier_2.13:2.1.0,intransitive=true"
+    expect(!dep.toCs.isTransitive)
+  }
+
+  test("intransitive=false") {
+    val dep = dep"io.get-coursier:coursier_2.13:2.1.0,intransitive=false"
+    expect(dep.toCs.isTransitive)
+  }
+
   test("classifier") {
     val scalaParams = ScalaParameters("2.13.18")
     val dep = dep"io.get-coursier::coursier:2.1.0,classifier=tests"

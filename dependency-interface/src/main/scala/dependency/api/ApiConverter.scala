@@ -39,7 +39,12 @@ object ApiConverter {
       else
         new coursierapi.Publication(pubName, tpe, ext, cl)
     )
-    for (_ <- dep.userParamsMap.get("intransitive"))
+    // "intransitive" or "intransitive=true" make the dependency intransitive, but not
+    // "intransitive=false" (the first value wins, like for classifier, type, ext)
+    val intransitive = dep.userParamsMap.get("intransitive")
+      .flatMap(_.headOption)
+      .exists(!_.contains("false"))
+    if (intransitive)
       dep0 = dep0.withTransitive(false)
     dep0
   }

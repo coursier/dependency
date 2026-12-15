@@ -51,10 +51,11 @@ class ModuleLiteralMacros(override val c: whitebox.Context) extends LiteralMacro
 
   def module(args: c.Tree*): c.Tree = {
     val inputs = unsafeGetPrefixStrings()
+    checkArgCount(inputs, args)
     val mappings0 = mappings(args)
     val input0 = input(inputs, mappings0)
     ModuleParser.parse(input0) match {
-      case Left(msg) => c.abort(c.enclosingPosition, msg)
+      case Left(msg) => c.abort(c.enclosingPosition, userMessage(msg, mappings0))
       case Right(mod) =>
         val (_, expr) = moduleExpr(mod, mappings0)
         expr

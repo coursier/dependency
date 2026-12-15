@@ -20,9 +20,16 @@ object ModuleParser {
     * Two semi-columns after the org part is interpreted as a scala module. E.g. if
     * the scala version is 2.13., org::name is equivalent to org:name_2.13.
     */
-  def parse(input: String): Either[String, AnyModule] = {
+  def parse(input: String): Either[String, AnyModule] =
+    parse(input, argSeparator)
 
-    val parts = input.split(argSeparator, -1).map(Some(_).filter(_.nonEmpty))
+  /**
+    * Same as `parse(input)`, but with `separator` separating the org and name parts, rather than
+    * ':'. Used for exclusions in dependencies, like `org%%name`.
+    */
+  private[dependency] def parse(input: String, separator: String): Either[String, AnyModule] = {
+
+    val parts = input.split(java.util.regex.Pattern.quote(separator), -1).map(Some(_).filter(_.nonEmpty))
 
     val values = parts match {
       case Array(Some(org), Some(name))                             => Right((org, name, NoAttributes))
@@ -68,18 +75,24 @@ object ModuleParser {
 
   private def parseNamePart(input: String): Either[String, (String, Map[String, String])] = {
 
-    val split = input.split(';')
-    val malformedAttrs = split.tail.exists(!_.contains("="))
+    // with a negative limit, split doesn't drop trailing empty strings, and always
+    // returns at least one element
+    val split = input.split(";", -1)
+    val name = split.head
+    val attributes = split.tail
+    // each attribute must be like key=value, with a non-empty key
+    val malformedAttrs = attributes.exists(_.indexOf('=') <= 0)
 
-    if (malformedAttrs)
+    if (name.isEmpty)
+      Left(s"empty module name in $input")
+    else if (malformedAttrs)
       Left(s"malformed attribute(s) in $input")
     else {
-      val name = split.head
-      val attributes = split.tail.map(_.split("=", 2)).map {
-        case Array(key, value) =>
-          key -> value
+      val attributesMap = attributes.map { attr =>
+        val idx = attr.indexOf('=')
+        attr.substring(0, idx) -> attr.substring(idx + 1)
       }
-      Right((name, attributes.toMap))
+      Right((name, attributesMap.toMap))
     }
   }
 

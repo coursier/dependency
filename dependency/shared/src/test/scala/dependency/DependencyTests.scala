@@ -94,4 +94,10 @@ class DependencyTests extends munit.FunSuite {
       }
     assert(!createdModule)
   }
+
+  test("refuse to instantiate a dependency with null values") {
+    intercept[IllegalArgumentException](Dependency(null, "name", "1.2"))
+    intercept[IllegalArgumentException](Dependency("org", null, "1.2"))
+    intercept[IllegalArgumentException](Dependency("org", "name", null))
+  }
 }

@@ -11,7 +11,8 @@ import scala.collection.generic.GenericCompanion
 class CovariantSet[+A] private (private val elements: List[A])
   extends AbstractIterable[A]
   with GenericTraversableTemplate[A, CovariantSet]
-  with IterableLike[A, CovariantSet[A]] {
+  with IterableLike[A, CovariantSet[A]]
+  with Serializable {
 
   override def companion: GenericCompanion[CovariantSet] = CovariantSet
 
@@ -33,6 +34,10 @@ class CovariantSet[+A] private (private val elements: List[A])
       elements.toSet == other.elements.toSet
     }
     else super.equals(obj)
+
+  // Must be consistent with equals above, that ignores the order of elements
+  override def hashCode(): Int =
+    elements.toSet.hashCode()
 
 }
 
