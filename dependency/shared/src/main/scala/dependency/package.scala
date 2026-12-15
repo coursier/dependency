@@ -1,4 +1,3 @@
-
 package object dependency extends dependency.literal.Extensions {
 
   type Module = ModuleLike[NoAttributes.type]

@@ -30,26 +30,31 @@ object DependencyParser {
           else version
 
         val (excludeParams, remainingParams) = params.partition(_.startsWith("exclude="))
-        val maybeExclusions = excludeParams
+        val maybeExclusions                  = excludeParams
           .iterator
           .map(_.stripPrefix("exclude="))
-          .foldLeft[Either[String, CovariantSet[AnyModule]]](Right(CovariantSet())) { (eitherAcc, input) =>
-            for {
-              acc <- eitherAcc
-              elem <- parseExclude(input)
-            } yield acc += elem
+          .foldLeft[Either[String, CovariantSet[AnyModule]]](Right(CovariantSet())) {
+            (eitherAcc, input) =>
+              for {
+                acc <- eitherAcc
+                elem <- parseExclude(input)
+              } yield acc += elem
           }
 
         for {
           _ <- ModuleParser.validateValue(version0, "version")
           exclusions <- maybeExclusions
         } yield {
-          val userParams = remainingParams.iterator.map(parseParam).toSeq ++ configOpt.toSeq.map("$inlineConfiguration" -> Some(_))
+          val userParams = remainingParams.iterator.map(parseParam).toSeq ++
+            configOpt.toSeq.map(DependencyLike.inlineConfigurationParam -> Some(_))
           DependencyLike(module, version0, exclusions, userParams)
         }
     }
 
-  private def splitRemainingPart(input: String, acceptInlineConfiguration: Boolean): (String, Option[String], Seq[String]) = {
+  private def splitRemainingPart(
+    input: String,
+    acceptInlineConfiguration: Boolean
+  ): (String, Option[String], Seq[String]) = {
 
     // empty parameters, like in "org:name:1.0," or "org:name:1.0,,a=b", are ignored
     def simpleSplit(s: String): (String, Seq[String]) = {
@@ -64,7 +69,7 @@ object DependencyParser {
       val idx = input.indexWhere(c => c == ']' || c == ')', from)
       if (idx < 0) None
       else {
-        val end = idx + 1
+        val end                = idx + 1
         val followedByInterval = input.startsWith(",[", end) || input.startsWith(",(", end)
         if (followedByInterval) intervalEnd(end + 2).orElse(Some(end))
         else Some(end)
@@ -76,9 +81,9 @@ object DependencyParser {
       else None
 
     val (versionPart, attrs0) = splitAtOpt match {
-      case None => simpleSplit(input)
+      case None      => simpleSplit(input)
       case Some(idx) =>
-        val (ver, attrsPart) = input.splitAt(idx)
+        val (ver, attrsPart)   = input.splitAt(idx)
         val (coordsEnd, attrs) = simpleSplit(attrsPart)
         (ver + coordsEnd, attrs)
     }
@@ -86,7 +91,7 @@ object DependencyParser {
     if (acceptInlineConfiguration)
       versionPart.split(ModuleParser.argSeparator, 2) match {
         case Array(ver, config) => (ver, Some(config), attrs0)
-        case Array(ver) => (ver, None, attrs0)
+        case Array(ver)         => (ver, None, attrs0)
       }
     else
       (versionPart, None, attrs0)

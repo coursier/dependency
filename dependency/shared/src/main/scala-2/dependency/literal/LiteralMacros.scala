@@ -11,13 +11,14 @@ abstract class LiteralMacros(val c: whitebox.Context) {
   protected def unsafeGetPrefixString(): String =
     c.prefix.tree match {
       case Apply(_, List(Apply(_, Literal(Constant(string: String)) :: Nil))) => string
-      case Apply(_, List(Apply(_, values))) => c.abort(c.enclosingPosition, s"Only a single String literal is allowed here (got $values)")
+      case Apply(_, List(Apply(_, values)))                                   =>
+        c.abort(c.enclosingPosition, s"Only a single String literal is allowed here (got $values)")
       case l => c.abort(c.enclosingPosition, "Only a single String literal is allowed here")
     }
 
   private def values(trees: List[Tree]): List[String] =
     trees match {
-      case Nil => Nil
+      case Nil                                       => Nil
       case Literal(Constant(string: String)) :: tail =>
         string :: values(tail)
       case _ =>
@@ -46,11 +47,12 @@ abstract class LiteralMacros(val c: whitebox.Context) {
       if (s.isEmpty) Nil else List(q"$s")
     val (parts, end) = substitutions.foldLeft((List.empty[c.Tree], 0)) {
       case ((acc, from), (idx, idLen, insert)) =>
-        val checked = q"_root_.dependency.literal.LiteralChecks.nonNull($insert, ${showCode(insert)})"
+        val checked =
+          q"_root_.dependency.literal.LiteralChecks.nonNull($insert, ${showCode(insert)})"
         (acc ::: literal(str.substring(from, idx)) ::: List(checked), idx + idLen)
     }
     parts ::: literal(str.substring(end)) match {
-      case Nil => q"$str"
+      case Nil    => q"$str"
       case h :: t => t.foldLeft(h)((acc, part) => q"$acc + $part")
     }
   }
@@ -90,5 +92,6 @@ abstract class LiteralMacros(val c: whitebox.Context) {
     }
 
   def input(inputs: Seq[String], mappings: Mappings): String =
-    (inputs.zip(mappings).flatMap { case (s, (id, _)) => Seq(s, id) } ++ inputs.drop(mappings.length)).mkString
+    (inputs.zip(mappings).flatMap { case (s, (id, _)) => Seq(s, id) } ++
+      inputs.drop(mappings.length)).mkString
 }

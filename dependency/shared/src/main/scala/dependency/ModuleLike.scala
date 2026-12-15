@@ -30,6 +30,9 @@ final case class ModuleLike[+A <: NameAttributes](
 object ModuleLike {
   private[dependency] def validateValue(value: String, name: String): Unit =
     if (value == null) throw new IllegalArgumentException(s"$name is null")
-    else if (value.contains("/")) throw new IllegalArgumentException(s"$name $value contains invalid '/'")
-    else if (value.contains("\\")) throw new IllegalArgumentException(s"$name $value contains invalid '\\'")
+    else
+      parser.ModuleParser.validateValue(value, name) match {
+        case Left(msg) => throw new IllegalArgumentException(msg)
+        case Right(()) =>
+      }
 }

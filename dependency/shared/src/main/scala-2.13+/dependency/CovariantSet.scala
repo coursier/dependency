@@ -30,8 +30,7 @@ class CovariantSet[+A] private (private val elements: List[A])
     else if (obj.isInstanceOf[CovariantSet[_]]) {
       val other = obj.asInstanceOf[CovariantSet[_]]
       elements.toSet == other.elements.toSet
-    }
-    else super.equals(obj)
+    } else super.equals(obj)
 
   // Must be consistent with equals above, that ignores the order of elements
   override def hashCode(): Int =
@@ -41,7 +40,7 @@ class CovariantSet[+A] private (private val elements: List[A])
 
 object CovariantSet extends IterableFactory[CovariantSet] {
   def from[A](source: IterableOnce[A]): CovariantSet[A] =
-    new CovariantSet[A](source.toList.distinct)
+    new CovariantSet[A](source.iterator.toList.distinct)
   def empty[A]: CovariantSet[A] =
     new CovariantSet[A](Nil)
   def newBuilder[A]: Builder[A, CovariantSet[A]] =

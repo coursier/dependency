@@ -6,10 +6,9 @@ import scala.quoted.{Expr => QExpr, _}
 
 private[literal] final case class Mappings(mappings: List[(String, QExpr[String])]) {
 
-
   def input(inputs: Seq[String]): String =
-    (inputs.zip(mappings).flatMap { case (s, (id, _)) => Seq(s, id) } ++ inputs.drop(mappings.length)).mkString
-
+    (inputs.zip(mappings).flatMap { case (s, (id, _)) => Seq(s, id) } ++
+      inputs.drop(mappings.length)).mkString
 
   // Substitutes the placeholders of interpolated values in msg back with their code
   def userMessage(msg: String)(using Quotes): String =
@@ -29,17 +28,19 @@ private[literal] final case class Mappings(mappings: List[(String, QExpr[String]
 
   // substitutions must be sorted by index. Each interpolated value is checked not to be null
   // (rather than being converted to "null"), and empty literal parts are left out.
-  private def insertExpr(str: String, substitutions: List[(Int, Int, QExpr[String])])(using Quotes): QExpr[String] = {
+  private def insertExpr(str: String, substitutions: List[(Int, Int, QExpr[String])])(using
+    Quotes
+  ): QExpr[String] = {
     def literal(s: String): List[QExpr[String]] =
       if (s.isEmpty) Nil else List(QExpr(s))
     val (parts, end) = substitutions.foldLeft((List.empty[QExpr[String]], 0)) {
       case ((acc, from), (idx, idLen, insert)) =>
-        val checked = '{LiteralChecks.nonNull($insert, ${QExpr(insert.show)})}
+        val checked = '{ LiteralChecks.nonNull($insert, ${ QExpr(insert.show) }) }
         (acc ::: literal(str.substring(from, idx)) ::: List(checked), idx + idLen)
     }
     parts ::: literal(str.substring(end)) match {
-      case Nil => QExpr(str)
-      case h :: t => t.foldLeft(h)((acc, part) => '{$acc + $part})
+      case Nil    => QExpr(str)
+      case h :: t => t.foldLeft(h)((acc, part) => '{ $acc + $part })
     }
   }
 
@@ -58,21 +59,23 @@ private[literal] final case class Mappings(mappings: List[(String, QExpr[String]
 
   def stringOption(opt: Option[String])(using Quotes): QExpr[Option[String]] =
     opt match {
-      case None => '{None}
-      case Some(value) => '{Some(${Expr(value)})}
+      case None        => '{ None }
+      case Some(value) => '{ Some(${ Expr(value) }) }
     }
   def mapStringString(map: Map[String, String])(using Quotes): QExpr[Map[String, String]] = {
     val entries = map.toVector.sorted.map {
-      case (k, v) => '{(${Expr(k)}, ${Expr(v)})}
+      case (k, v) => '{ (${ Expr(k) }, ${ Expr(v) }) }
     }
-    '{Map(${Varargs(entries)}: _*)}
+    '{ Map(${ Varargs(entries) }: _*) }
   }
 
-  def seqStringStringOption(seq: Seq[(String, Option[String])])(using Quotes): QExpr[Seq[(String, Option[String])]] = {
+  def seqStringStringOption(seq: Seq[(String, Option[String])])(using
+    Quotes
+  ): QExpr[Seq[(String, Option[String])]] = {
     val entries = seq.map {
-      case (k, v) => '{(${Expr(k)}, ${stringOption(v)})}
+      case (k, v) => '{ (${ Expr(k) }, ${ stringOption(v) }) }
     }
-    '{Seq(${Varargs(entries)}: _*)}
+    '{ Seq(${ Varargs(entries) }: _*) }
   }
 
 }
@@ -84,7 +87,7 @@ object Mappings {
     // anew for each argument)
     val args = argsExpr match {
       case Varargs(args0) => args0
-      case _ =>
+      case _              =>
         quotes.reflect.report.errorAndAbort(
           "Interpolated values must be passed individually",
           argsExpr

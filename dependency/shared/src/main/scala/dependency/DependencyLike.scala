@@ -24,15 +24,22 @@ final case class DependencyLike[+A <: NameAttributes, +E <: NameAttributes](
 
   lazy val userParamsMap: Map[String, Seq[Option[String]]] = userParams
     .groupBy(_._1)
-    .mapValues(_.map(_._2))
-    .toMap
+    .map { case (k, v) => k -> v.map(_._2) }
+
+  // rendered as a ":config" suffix, rather than as a parameter, when it can be parsed back that way
+  private lazy val inlineConfiguration: Option[String] =
+    userParams.filter(_._1 == DependencyLike.inlineConfigurationParam) match {
+      case Seq((_, Some(config))) if config.nonEmpty && !config.contains(",") => Some(config)
+      case _                                                                  => None
+    }
 
   private def excludeString: String =
     exclude.toVector.map(",exclude=" + _.render("%")).sorted.mkString
   private def userParamsString: String =
     userParams
+      .filter(_._1 != DependencyLike.inlineConfigurationParam || inlineConfiguration.isEmpty)
       .map {
-        case (k, None) => k
+        case (k, None)    => k
         case (k, Some(v)) => s"$k=$v"
       }
       .sorted
@@ -43,9 +50,14 @@ final case class DependencyLike[+A <: NameAttributes, +E <: NameAttributes](
   def render: String = {
     val b = new StringBuilder
     b ++= module.render
-    if (version.nonEmpty) {
+    if (version.nonEmpty || inlineConfiguration.nonEmpty) {
       b += ':'
-      b ++= version
+      // the parser reads a " " version followed by a configuration as an empty version
+      b ++= (if (version.isEmpty) " " else version)
+    }
+    for (config <- inlineConfiguration) {
+      b += ':'
+      b ++= config
     }
     b ++= paramsString
     b.result()
@@ -55,6 +67,9 @@ final case class DependencyLike[+A <: NameAttributes, +E <: NameAttributes](
 }
 
 object DependencyLike {
+
+  /** Key of the user parameter holding the configuration of "org:name:version:config" strings */
+  def inlineConfigurationParam: String = "$inlineConfiguration"
   def apply[A <: NameAttributes, E <: NameAttributes](
     module: ModuleLike[A],
     version: String,
